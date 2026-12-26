@@ -22,6 +22,7 @@ jobs:
       - name: Run Get Snappy Storybook snapshots
         env:
           GET_SNAPPY_API_KEY: ${{ secrets.GET_SNAPPY_API_KEY }}
+          GET_SNAPPY_SERVER_LOCATION: ${{ secrets.GET_SNAPPY_SERVER_LOCATION || 'https://get-snappy.com' }}
           GET_SNAPPY_BRANCH: ${{ github.head_ref || github.ref_name }}
           GET_SNAPPY_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
           GET_SNAPPY_PULL_REQUEST: ${{ github.event.pull_request.number || '' }}
