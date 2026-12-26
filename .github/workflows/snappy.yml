@@ -20,17 +20,18 @@ jobs:
         run: npm install
 
       - name: Run Get Snappy Storybook snapshots
-        if: ${{ secrets.GET_SNAPPY_API_KEY != '' }}
         env:
           GET_SNAPPY_API_KEY: ${{ secrets.GET_SNAPPY_API_KEY }}
           GET_SNAPPY_BRANCH: ${{ github.head_ref || github.ref_name }}
           GET_SNAPPY_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
           GET_SNAPPY_PULL_REQUEST: ${{ github.event.pull_request.number || '' }}
-        run: npm run snappy
-
-      - name: Run Get Snappy local dry-run (no API key configured)
-        if: ${{ secrets.GET_SNAPPY_API_KEY == '' }}
-        run: npm run snappy:dry-run
+        run: |
+          if [ -n "$GET_SNAPPY_API_KEY" ]; then
+            npm run snappy
+          else
+            echo "GET_SNAPPY_API_KEY is not configured; running local --dry-run --check-flaky."
+            npm run snappy:dry-run
+          fi
 
       - name: Upload Get Snappy log on failure
         if: failure()
