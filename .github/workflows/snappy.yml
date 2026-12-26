@@ -1,0 +1,41 @@
+name: Visual Regression (Get Snappy)
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  snappy:
+    runs-on: ubuntu-latest
+    # Preinstalled browsers matching @get-snappy/cli's bundled Playwright version.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run Get Snappy Storybook snapshots
+        if: ${{ secrets.GET_SNAPPY_API_KEY != '' }}
+        env:
+          GET_SNAPPY_API_KEY: ${{ secrets.GET_SNAPPY_API_KEY }}
+          GET_SNAPPY_BRANCH: ${{ github.head_ref || github.ref_name }}
+          GET_SNAPPY_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          GET_SNAPPY_PULL_REQUEST: ${{ github.event.pull_request.number || '' }}
+        run: npm run snappy
+
+      - name: Run Get Snappy local dry-run (no API key configured)
+        if: ${{ secrets.GET_SNAPPY_API_KEY == '' }}
+        run: npm run snappy:dry-run
+
+      - name: Upload Get Snappy log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: get-snappy-log
+          path: get-snappy.log
+          if-no-files-found: ignore

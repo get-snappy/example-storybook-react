@@ -1,0 +1,4 @@
+browsers:
+  - "chrome"
+storybook:
+  dir: "storybook-static"
